@@ -14,7 +14,7 @@ Hand off four recurring jobs: daily brief, application tracking, firm outreach, 
 3. Market research: weekdays, around 7:30 AM Central. One-page digest of macro data, rates and market news, with sources.
 4. Firm outreach: Sunday evening. Five researched local firms, one Gmail draft each, with a website link. Skip any firm already in the tracker.
 5. Three saved skills, one per job, so each can be started with a short request.
-6. Python agent: market digest only, no Gmail access, short enough to read line by line. Uses its own API key from an environment variable.
+6. Python agent: market digest only, no Gmail access. A checker with no AI in it compares each draft with the data the tools returned. Uses its own API key from an environment variable.
 
 ## Rules
 - Never send an email. Drafts only; a person sends.

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agentic-workflow</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231912cf'/%3E%3Cpath d='M8 17l6 6 11-14' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="An AI agent writes a market digest. A program with no AI in it checks every number. Try to fool it.">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--panel:#f3f4f8;--ink:#14151a;--soft:#5d6170;--line:#dcdee6;--blue:#1912cf;--onblue:#fff;--good:#e1e4ff;--bad:#b4470f;--badfill:#fbd9c4}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101116;--panel:#1a1c24;--ink:#eceef5;--soft:#9ca1b2;--line:#2c2f3b;--blue:#8a93ff;--onblue:#101116;--good:#282d6b;--bad:#ff9a5c;--badfill:#5a2f14}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:0 auto;padding:48px 24px 72px}
+h1{font-size:38px;line-height:1.12;letter-spacing:-.03em;margin:0;max-width:20ch}
+.lede{color:var(--soft);font-size:17px;max-width:66ch;margin:14px 0 0}
+h2{font-size:21px;letter-spacing:-.01em;margin:60px 0 4px}.note{color:var(--soft);font-size:15px;margin:0 0 18px;max-width:70ch}
+.tricks{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 14px}
+button{font:inherit;font-size:15px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--blue)}#reset{color:var(--soft)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.desk{display:grid;grid-template-columns:1.55fr 1fr;gap:32px;align-items:start}
+.paper{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.paper:focus-within{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+#marks,#text{display:block;width:100%;margin:0;padding:18px 20px 26px;border:0;font:16px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:break-word;letter-spacing:0}
+#marks{color:var(--ink)}#text{position:absolute;inset:0;height:100%;background:none;color:transparent;caret-color:var(--ink);resize:none;outline:0;overflow:hidden}
+#text::selection{background:color-mix(in srgb,var(--blue) 30%,transparent)}
+mark{color:inherit;border-radius:3px;background:var(--good)}mark.no{background:var(--badfill);box-shadow:0 2px 0 var(--bad)}
+#said{font-size:24px;line-height:1.25;letter-spacing:-.02em;font-weight:650;margin:0 0 4px}#detail{color:var(--soft);font-size:15px;margin:0 0 14px}
+.found{list-style:none;margin:0;padding:0}.found li{border-top:1px solid var(--line);padding:11px 0}.found b{display:block;overflow-wrap:anywhere}.found span{color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;max-width:640px}th{font-weight:500;color:var(--soft)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left;padding-left:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px 40px}.two h3{font-size:16px;margin:22px 0 6px}.plain{margin:0;padding:0;list-style:none;font-size:15px}.plain li{padding:7px 0;border-top:1px solid var(--line)}
+.run{list-style:none;margin:0;padding:0;max-width:760px}.run li{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.run b{font-weight:600}.run p{margin:0}.run p+p{margin-top:4px;color:var(--soft);font-size:15px}
+footer{color:var(--soft);font-size:14px;margin-top:60px;border-top:1px solid var(--line);padding-top:16px}a{color:var(--blue)}
+@media(max-width:820px){.desk,.two{grid-template-columns:1fr}.desk{gap:22px}#verdict{order:-1}}
+@media(max-width:560px){h1{font-size:30px}#marks,#text{padding:14px 14px 22px}.run li{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Try to sneak a wrong number past it</h1>
+  <p class="lede">This AI agent writes a market digest. Before anyone reads it, a program with no AI in it checks each number and link against the data the agent looked up. This digest uses real data from December 24, 2026. Edit anything, or use a trick below.</p>
+
+  <div class="tricks" id="tricks"></div>
+  <div class="desk">
+    <div class="paper"><div id="marks" aria-hidden="true"></div><textarea id="text" spellcheck="false" aria-label="The digest. Edit it and the checker responds."></textarea></div>
+    <div id="verdict"><p id="said" aria-live="polite"></p><p id="detail"></p><ul class="found" id="found"></ul></div>
+  </div>
+
+  <h2>What gets past it</h2>
+  <p class="note" id="gradenote"></p>
+  <div class="scroll"><table id="grades"></table></div>
+  <div class="two"><div><h3 id="missedhead"></h3><ul class="plain" id="missed"></ul></div><div><h3 id="flaggedhead"></h3><ul class="plain" id="flagged"></ul></div></div>
+
+  <h2>What happens in a run</h2>
+  <p class="note">The model never grades its own work. If a draft has a problem, it is told exactly which line and why, and tries again.</p>
+  <ol class="run" id="run"></ol>
+
+  <h2>The rest of the workflow</h2>
+  <p class="note">The digest is one of four chores. The others run as scheduled Claude tasks: one tracks applications from my inbox, one researches firms and leaves email drafts, and one writes a morning brief. They can draft and file things, but only I can send, submit or pay.</p>
+
+  <footer>The data is real. The drafts on this page were written ahead of time to show the checker working, not by a live run. Not investment advice. <a href="https://github.com/manesh1x/agentic-workflow">Code on GitHub</a></footer>
+</main>
+<script type="module">
+import { review } from "./check.js";
+const $ = (id) => document.getElementById(id);
+const D = await (await fetch("data.json")).json();
+const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// The page leaves out the title, the closing note and two long links to keep the digest easy to read.
+const original = D.digest.split("\n").filter((l) => !l.startsWith("# ") && !/wholesale-prices|monetary2026/.test(l)).join("\n").split("## Not covered")[0].trim();
+const box = $("text");
+
+function mark(text, claims) {
+  const lines = text.split("\n"), from = lines.map(() => 0);
+  const out = lines.map(() => "");
+  for (const c of claims) {
+    const i = c.line - 1, plain = lines[i].indexOf(c.quote, from[i]), at = plain < 0 ? lines[i].indexOf(c.quote) : plain;
+    c.start = lines.slice(0, i).join("\n").length + (i ? 1 : 0) + Math.max(0, at);
+    if (at < from[i] || at < 0) continue;
+    out[i] += escape(lines[i].slice(from[i], at)) + `<mark class="${c.ok ? "" : "no"}">${escape(c.quote)}</mark>`;
+    from[i] = at + c.quote.length;
+  }
+  return out.map((done, i) => done + escape(lines[i].slice(from[i]))).join("\n") + "\n";
+}
+
+function look() {
+  const claims = review(box.value, D.evidence), bad = claims.filter((c) => !c.ok);
+  const order = [...claims].sort((a, b) => a.line - b.line || box.value.split("\n")[a.line - 1].indexOf(a.quote) - box.value.split("\n")[b.line - 1].indexOf(b.quote));
+  $("marks").innerHTML = mark(box.value, order);
+  $("said").textContent = bad.length ? `Caught ${plural(bad.length, "problem")}` : claims.length ? "Everything matches the data" : "Nothing here to check";
+  $("detail").textContent = bad.length ? "This would go back to the model to fix." : `${plural(claims.length, "claim")} checked. This would be saved.`;
+  $("found").innerHTML = (bad.length ? bad : claims.slice(0, 7)).map((c) => `<li><b>${escape(c.quote)}</b><span>${escape(c.note)}</span></li>`).join("");
+}
+
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const swap = (from, to) => { box.value = box.value.replace(from, to); };
+const tricks = {
+  "Change a digit": () => {
+    const good = review(box.value, D.evidence).filter((c) => c.ok && /\d/.test(c.quote) && c.note !== "headline from the feeds");
+    if (!good.length) return;
+    const { quote } = pick(good), spots = [...quote.matchAll(/\d/g)], at = pick(spots).index;
+    swap(quote, quote.slice(0, at) + ((Number(quote[at]) + 1 + Math.floor(Math.random() * 8)) % 10) + quote.slice(at + 1));
+  },
+  "Use an old number": () => swap("Unemployment was 4.0% in November", "Unemployment was 4.3% in November"),
+  "Swap rose and fell": () => { const found = pick([...box.value.matchAll(/\b(rose|fell)\b/g)]); if (found) box.value = box.value.slice(0, found.index) + (found[0] === "rose" ? "fell" : "rose") + box.value.slice(found.index + 4); },
+  "Fake a headline": () => { if (!box.value.includes("/fake")) box.value += "\n- [Fed cuts rates in surprise move](https://www.cnbc.com/2026/12/24/fake)"; },
+  "Slip in advice": () => { if (!box.value.includes("time to buy")) box.value = box.value.replace("\n\n## Rates", "\n- It could be a good time to buy bonds.\n\n## Rates"); },
+  "Say something it can't check": () => { if (!box.value.includes("recession")) box.value = box.value.replace("\n\n## Rates", "\n- Most economists now expect a recession next year.\n\n## Rates"); },
+};
+$("tricks").innerHTML = Object.keys(tricks).map((t) => `<button type="button">${t}</button>`).join("") + '<button type="button" id="reset">Start over</button>';
+$("tricks").addEventListener("click", (e) => {
+  const name = e.target.closest("button")?.textContent;
+  if (!name) return;
+  if (tricks[name]) tricks[name](); else box.value = original;
+  look();
+});
+box.value = original;
+box.addEventListener("input", look);
+look();
+
+const hard = D.hard;
+$("gradenote").textContent = `The easy test takes true sentences built from the data and breaks one thing in each. They all follow a few patterns, so a perfect score there means little. The hard test is ${hard.false + hard.true} sentences meant to be tricky, written before the checker was run on any of them. It caught ${hard.false - hard.missed.length} of the ${hard.false} false ones and wrongly flagged ${hard.flagged.length} of the ${hard.true} true ones. It checks numbers, dates, directions and links, not reasoning.`;
+$("grades").innerHTML = `<tr><th>Easy test, 2,000 of each</th><th>Caught</th></tr>` + Object.entries(D.caught).map(([k, v]) => `<tr><td>${k}</td><td>${v.toFixed(1)}%</td></tr>`).join("") + `<tr><td>True sentences wrongly flagged</td><td>${D.alarms.toFixed(1)}%</td></tr>`;
+$("missedhead").textContent = "Hard test: false, and it missed them"; $("flaggedhead").textContent = "Hard test: true, and it flagged them";
+$("missed").innerHTML = hard.missed.map((s) => `<li>${escape(s)}</li>`).join(""); $("flagged").innerHTML = hard.flagged.map((s) => `<li>${escape(s)}</li>`).join("");
+
+const used = D.steps.filter((s) => s.kind === "tool"), drafts = D.steps.filter((s) => s.kind === "draft");
+$("run").innerHTML = `<li><b>Look things up</b><div><p>The model asks for ${used.length} tools: three news feeds and seven economic series.</p><p>Whatever they return is saved as evidence.</p></div></li>` +
+  drafts.map((d, i) => `<li><b>Draft ${i + 1}</b><div><p>${d.problems.length ? `${plural(d.problems.length, "problem")}, sent back.` : "Everything matches. Saved, with the data behind it."}</p>${d.problems.map((p) => `<p>Line ${p.line}, “${escape(p.quote)}”: ${escape(p.note)}</p>`).join("")}</div></li>`).join("");
+</script>
+</body>
+</html>

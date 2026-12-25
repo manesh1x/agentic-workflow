@@ -1,0 +1,18 @@
+[project]
+name = "agentic-workflow"
+version = "2.0.0"
+description = "AI agents that do four chores, and a checker that doesn't trust them"
+requires-python = ">=3.10"
+dependencies = ["anthropic>=2.25", "feedparser>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools]
+packages = ["digest"]
+
+[tool.ruff]
+line-length = 150
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
