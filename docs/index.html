@@ -33,7 +33,7 @@ th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}th:
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px 40px}.two h3{font-size:16px;margin:22px 0 6px}.plain{margin:0;padding:0;list-style:none;font-size:15px}.plain li{padding:7px 0;border-top:1px solid var(--line)}
 .run{list-style:none;margin:0;padding:0;max-width:760px}.run li{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.run b{font-weight:600}.run p{margin:0}.run p+p{margin-top:4px;color:var(--soft);font-size:15px}
 footer{color:var(--soft);font-size:14px;margin-top:60px;border-top:1px solid var(--line);padding-top:16px}a{color:var(--blue)}
-@media(max-width:820px){.desk,.two{grid-template-columns:1fr}.desk{gap:22px}#verdict{order:-1}}
+@media(max-width:820px){.desk,.two{grid-template-columns:1fr}.desk{gap:22px}#verdict{order:-1}.found.fine{display:none}}
 @media(max-width:560px){h1{font-size:30px}#marks,#text{padding:14px 14px 22px}.run li{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
@@ -92,6 +92,7 @@ function look() {
   $("marks").innerHTML = mark(box.value, order);
   $("said").textContent = bad.length ? `Caught ${plural(bad.length, "problem")}` : claims.length ? "Everything matches the data" : "Nothing here to check";
   $("detail").textContent = bad.length ? "This would go back to the model to fix." : `${plural(claims.length, "claim")} checked. This would be saved.`;
+  $("found").classList.toggle("fine", !bad.length);
   $("found").innerHTML = (bad.length ? bad : claims.slice(0, 7)).map((c) => `<li><b>${escape(c.quote)}</b><span>${escape(c.note)}</span></li>`).join("");
 }
 
